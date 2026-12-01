@@ -5,136 +5,240 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d25">
 <title>Cash Fast</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#101d25; --surface:#192a33; --surface2:#223640;
-  --text:#f4faf6; --muted:#a6b9b0; --green:#39d98a;
-  --green-dark:#087b48; --gold:#e9c46a; --border:#30434b;
+  --bg:#101d25;
+  --surface:#192a33;
+  --surface2:#223640;
+  --text:#f4faf6;
+  --muted:#a6b9b0;
+  --green:#39d98a;
+  --green-dark:#087b48;
+  --gold:#e9c46a;
+  --border:#30434b;
   --danger:#ff7777;
 }
 body.light {
-  --bg:#f1f6f3; --surface:#ffffff; --surface2:#e6f0e9;
-  --text:#17251d; --muted:#63746a; --green:#087b48;
-  --green-dark:#075b37; --gold:#b58a2d; --border:#dce7df;
+  --bg:#f1f6f3;
+  --surface:#ffffff;
+  --surface2:#e6f0e9;
+  --text:#17251d;
+  --muted:#63746a;
+  --green:#087b48;
+  --green-dark:#075b37;
+  --gold:#b58a2d;
+  --border:#dce7df;
 }
 * {box-sizing:border-box}
 body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:Arial,sans-serif; transition:background .25s,color .25s;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  transition:background .25s,color .25s;
 }
 button,input {font:inherit}
 button {cursor:pointer}
 .topbar {
-  background:var(--surface); border-bottom:1px solid var(--border);
-  padding:17px; display:flex; justify-content:space-between;
-  align-items:center; position:sticky; top:0; z-index:10;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
 .logo {font-size:23px;font-weight:900;letter-spacing:1px}
 .logo span {color:var(--green)}
 .status {font-size:12px;color:var(--muted)}
-.page {display:none;max-width:760px;margin:auto;padding:20px 16px 110px}
+.page {
+  display:none;
+  max-width:760px;
+  margin:auto;
+  padding:20px 16px 110px;
+}
 .page.active {display:block}
 h1 {font-size:26px;margin:6px 0}
 h2 {font-size:19px}
 p {line-height:1.5}
 .muted {color:var(--muted)}
 .card {
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:18px;padding:18px;margin:14px 0;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
 }
 .hero {
   background:linear-gradient(135deg,#123c30,#087b48 65%,#1a7051);
-  border-radius:22px;padding:24px;margin:18px 0;color:white;
+  border-radius:22px;
+  padding:24px;
+  margin:18px 0;
+  color:white;
   box-shadow:0 10px 30px #0003;
 }
 .hero small {color:#d0f4df}
-.hero strong {display:block;font-size:35px;margin:10px 0}
-.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hero strong {
+  display:block;
+  font-size:35px;
+  margin:10px 0;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
 .tile {
-  background:var(--surface);color:var(--text);
-  border:1px solid var(--border);border-radius:17px;
-  padding:17px 13px;text-align:left;min-height:115px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px 13px;
+  text-align:left;
+  min-height:115px;
 }
 .tile:active {transform:scale(.98)}
 .emoji {font-size:28px;display:block;margin-bottom:10px}
 .tile strong {display:block;margin-bottom:6px}
 .tile small {color:var(--muted);line-height:1.4}
 .btn {
-  background:var(--green);color:#08251a;border:0;
-  padding:14px 17px;border-radius:12px;font-weight:800;
-  width:100%;margin-top:10px;
+  background:var(--green);
+  color:#08251a;
+  border:0;
+  padding:14px 17px;
+  border-radius:12px;
+  font-weight:800;
+  width:100%;
+  margin-top:10px;
 }
 .btn.secondary {
-  background:var(--surface2);color:var(--text);
+  background:var(--surface2);
+  color:var(--text);
   border:1px solid var(--border);
 }
 .btn.gold {background:var(--gold);color:#34270a}
 .btn:disabled {opacity:.5;cursor:not-allowed}
 input {
-  width:100%;background:var(--bg);color:var(--text);
-  border:1px solid var(--border);border-radius:11px;
-  padding:14px;margin:7px 0 14px;
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:14px;
+  margin:7px 0 14px;
 }
 label {font-size:13px;font-weight:bold}
 .nav {
-  position:fixed;bottom:0;left:0;right:0;z-index:12;
-  display:flex;justify-content:space-around;background:var(--surface);
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:12;
+  display:flex;
+  justify-content:space-around;
+  background:var(--surface);
   border-top:1px solid var(--border);
   padding:8px 2px calc(8px + env(safe-area-inset-bottom));
 }
 .nav button {
-  border:0;background:none;color:var(--muted);
-  font-size:10px;min-width:45px;padding:4px;
+  border:0;
+  background:none;
+  color:var(--muted);
+  font-size:10px;
+  min-width:45px;
+  padding:4px;
 }
 .nav button span {display:block;font-size:21px;margin-bottom:3px}
 .nav button.selected {color:var(--green);font-weight:bold}
 .notice {
-  background:var(--surface2);border:1px solid var(--border);
-  color:var(--muted);border-radius:12px;padding:13px;
-  font-size:13px;line-height:1.5;margin:13px 0;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--muted);
+  border-radius:12px;
+  padding:13px;
+  font-size:13px;
+  line-height:1.5;
+  margin:13px 0;
 }
 .notice.warning {border-color:#987a35;color:var(--gold)}
 .back {
-  background:none;border:0;color:var(--green);
-  font-weight:bold;padding:5px 0 15px;
+  background:none;
+  border:0;
+  color:var(--green);
+  font-weight:bold;
+  padding:5px 0 15px;
 }
 .gamebox {
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:18px;padding:20px;text-align:center;margin-top:15px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  text-align:center;
+  margin-top:15px;
 }
 .big {font-size:42px;font-weight:900;margin:22px 0}
 .option {
-  width:100%;border:1px solid var(--border);
-  background:var(--surface2);color:var(--text);
-  padding:17px;border-radius:12px;margin:6px 0;font-size:18px;
+  width:100%;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--text);
+  padding:17px;
+  border-radius:12px;
+  margin:6px 0;
+  font-size:18px;
 }
 .setting-row {
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;padding:13px 0;border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
 }
 .setting-row:last-child {border:0}
-.switch {width:48px;height:27px;accent-color:var(--green)}
+.switch {
+  width:48px;
+  height:27px;
+  accent-color:var(--green);
+}
 .range {width:100%;accent-color:var(--green)}
 .small-btn {
-  background:var(--surface2);border:1px solid var(--border);
-  color:var(--text);border-radius:10px;padding:10px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px;
 }
 .hidden {display:none!important}
 .gold-text {color:var(--gold)}
 .points-toast {
-  position:fixed;top:75px;left:50%;transform:translateX(-50%);
-  z-index:30;background:#087b48;color:white;padding:13px 18px;
-  border-radius:12px;font-weight:bold;box-shadow:0 5px 20px #0004;
-  opacity:0;pointer-events:none;transition:opacity .2s;
-  width:max-content;max-width:90%;
+  position:fixed;
+  top:75px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--green);
+  color:#08251a;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:bold;
+  z-index:30;
+  display:none;
+  box-shadow:0 5px 20px #0004;
 }
-.points-toast.show {opacity:1}
+.points-toast.show {display:block}
 .points-pill {
-  display:inline-block;background:var(--surface2);color:var(--green);
-  border:1px solid var(--border);padding:9px 13px;border-radius:20px;
-  font-weight:bold;font-size:13px;
+  display:inline-block;
+  padding:9px 14px;
+  border-radius:30px;
+  background:var(--surface2);
+  color:var(--green);
+  font-weight:bold;
+  margin-top:10px;
 }
 @media(max-width:360px) {
   .grid {grid-template-columns:1fr}
@@ -149,6 +253,7 @@ label {font-size:13px;font-weight:bold}
   <div class="logo">CASH <span>FAST</span></div>
   <div class="status" id="accountStatus">Welcome</div>
 </header>
+
 <div id="pointsToast" class="points-toast" aria-live="polite"></div>
 
 <!-- LOGIN -->
@@ -156,14 +261,19 @@ label {font-size:13px;font-weight:bold}
   <div class="card">
     <h1>Welcome to Cash Fast ✨</h1>
     <p class="muted">Your new place to play, explore and earn.</p>
+
     <label>Email address</label>
     <input id="email" type="email" placeholder="Your email">
+
     <label>Password</label>
     <input id="password" type="password" placeholder="At least 6 characters">
+
     <button class="btn" onclick="signUp()">Create account</button>
     <button class="btn secondary" onclick="signIn()">Login</button>
+
     <p id="authMessage" class="muted"></p>
   </div>
+
   <div class="notice">
     Cash Fast is under development. Real rewards and withdrawals are not
     active yet. You do not need to pay to create a demo account.
@@ -174,33 +284,47 @@ label {font-size:13px;font-weight:bold}
 <main id="homePage" class="page">
   <h1>Hello, welcome back 👋</h1>
   <p class="muted">Your Cash Fast dashboard</p>
+
   <div class="hero">
     <small>YOUR DEMO POINTS</small>
     <strong id="balance">0 points</strong>
     <small>Enjoy exploring Cash Fast</small>
   </div>
+
   <div class="grid">
     <button class="tile" onclick="showPage('earnPage')">
       <span class="emoji">💼</span>
-      <strong>Earn</strong><small>Discover activities</small>
+      <strong>Earn</strong>
+      <small>Discover activities</small>
     </button>
+
     <button class="tile" onclick="showPage('gamesPage')">
       <span class="emoji">🎮</span>
-      <strong>Games</strong><small>Play free games</small>
+      <strong>Games</strong>
+      <small>Play free games</small>
     </button>
+
     <button class="tile" onclick="showPage('walletPage')">
       <span class="emoji">👛</span>
-      <strong>Wallet</strong><small>View your balance</small>
+      <strong>Wallet</strong>
+      <small>View your balance</small>
     </button>
+
     <button class="tile" onclick="showPage('settingsPage')">
       <span class="emoji">⚙️</span>
-      <strong>Settings</strong><small>Personalise your app</small>
+      <strong>Settings</strong>
+      <small>Personalise your app</small>
     </button>
   </div>
+
   <div class="card">
     <h2>🌟 Make yourself at home</h2>
-    <p class="muted">Explore games, check your account and customise your experience.</p>
-    <button class="btn gold" onclick="showPage('gamesPage')">Explore games</button>
+    <p class="muted">
+      Explore games, check your account and customise your experience.
+    </p>
+    <button class="btn gold" onclick="showPage('gamesPage')">
+      Explore games
+    </button>
   </div>
 </main>
 
@@ -208,6 +332,7 @@ label {font-size:13px;font-weight:bold}
 <main id="earnPage" class="page">
   <h1>Earn 💚</h1>
   <p class="muted">Our planned earning opportunities</p>
+
   <div class="card">
     <h2>📺 Watch adverts</h2>
     <p class="muted">Approved rewarded advertising campaigns.</p>
@@ -238,19 +363,23 @@ label {font-size:13px;font-weight:bold}
   <div class="grid">
     <button class="tile" onclick="openGame('tap')">
       <span class="emoji">⚡</span>
-      <strong>Quick Tap</strong><small>Test your speed</small>
+      <strong>Quick Tap</strong>
+      <small>Test your speed</small>
     </button>
     <button class="tile" onclick="openGame('math')">
       <span class="emoji">🧠</span>
-      <strong>Math Challenge</strong><small>Test your brain</small>
+      <strong>Math Challenge</strong>
+      <small>Test your brain</small>
     </button>
     <button class="tile" onclick="openGame('spin')">
       <span class="emoji">🎡</span>
-      <strong>Lucky Spin</strong><small>Try your luck</small>
+      <strong>Lucky Spin</strong>
+      <small>Try your luck</small>
     </button>
     <button class="tile" onclick="openGame('memory')">
       <span class="emoji">🃏</span>
-      <strong>Memory Match</strong><small>Find matching pairs</small>
+      <strong>Memory Match</strong>
+      <small>Find matching pairs</small>
     </button>
   </div>
   <div class="notice warning">
@@ -268,23 +397,34 @@ label {font-size:13px;font-weight:bold}
   <div id="gameContent" class="gamebox"></div>
 </main>
 
-<!-- WALLET -->
+<!-- WORLDWIDE WALLET -->
 <main id="walletPage" class="page">
   <h1>My Wallet 👛</h1>
   <div class="hero">
-    <small>DEMO POINTS BALANCE</small>
+    <small>YOUR POINTS BALANCE</small>
     <strong id="walletBalance">0 points</strong>
-    <small>Demo points have no cash value.</small>
+    <small>Estimated reward value</small>
+    <strong id="walletCashValue" style="font-size:29px">$0.00 USD</strong>
+    <small id="localCashValue">Choose your country to see local currency.</small>
   </div>
   <div class="card">
-    <h2>Member withdrawals</h2>
-    <p class="muted">Planned payment method: M-Pesa only.</p>
-    <label>M-Pesa phone number</label>
-    <input type="tel" placeholder="07XXXXXXXX" disabled>
-    <button class="btn secondary" disabled>Withdraw — coming soon</button>
-    <div class="notice warning">
-      Real member withdrawals are not active yet.
-    </div>
+    <h2>🌍 Country and currency</h2>
+    <p class="muted">Choose where you live. Cash value is calculated at 1,000 points = $1 USD. Local currency is an estimate using a live exchange-rate feed.</p>
+    <label for="memberCountry">Your country</label>
+    <select id="memberCountry" onchange="saveCountryAndRefresh()" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:14px;margin:7px 0 14px">
+      <option value="KE">Kenya</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="UG">Uganda</option><option value="TZ">Tanzania</option><option value="NG">Nigeria</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="RW">Rwanda</option><option value="ET">Ethiopia</option><option value="IN">India</option><option value="PH">Philippines</option><option value="AU">Australia</option><option value="CA">Canada</option><option value="NZ">New Zealand</option><option value="DE">Germany</option><option value="FR">France</option><option value="IE">Ireland</option><option value="NL">Netherlands</option><option value="ES">Spain</option><option value="IT">Italy</option><option value="PT">Portugal</option><option value="BR">Brazil</option><option value="MX">Mexico</option><option value="JP">Japan</option><option value="SG">Singapore</option><option value="AE">United Arab Emirates</option><option value="SA">Saudi Arabia</option><option value="OTHER">Other country</option>
+    </select>
+    <p class="muted" id="exchangeRateStatus">Exchange rate will load when available.</p>
+  </div>
+  <div class="card">
+    <h2>💳 Withdrawal preferences</h2>
+    <p class="muted">Available methods depend on your country and the payment providers Cash Fast completes onboarding with.</p>
+    <label for="payoutMethod">Preferred payment method</label>
+    <select id="payoutMethod" onchange="savePayoutPreference()" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:14px;margin:7px 0 14px"></select>
+    <label for="payoutAccount">Payment account / phone (optional for preview)</label>
+    <input id="payoutAccount" type="text" placeholder="Not collected until secure payouts launch" disabled>
+    <button class="btn secondary" disabled>Withdraw — not available yet</button>
+    <div class="notice warning">This is a wallet preview. Points are currently demo points, have no cash value and cannot be withdrawn. Real payouts will only be enabled after Cash Fast verifies its business, funds rewards, connects approved payment providers and adds secure server-side payout processing.</div>
   </div>
 </main>
 
@@ -302,8 +442,10 @@ label {font-size:13px;font-weight:bold}
 <main id="settingsPage" class="page">
   <h1>Settings ⚙️</h1>
   <p class="muted">Make Cash Fast feel like yours.</p>
+
   <div class="card">
     <h2>🎵 Music and sound</h2>
+
     <div class="setting-row">
       <div>
         <strong>Background music</strong>
@@ -312,6 +454,7 @@ label {font-size:13px;font-weight:bold}
       <input class="switch" id="musicToggle" type="checkbox"
         onchange="setMusic(this.checked)">
     </div>
+
     <div class="setting-row">
       <div>
         <strong>Sound effects</strong>
@@ -320,20 +463,25 @@ label {font-size:13px;font-weight:bold}
       <input class="switch" id="soundToggle" type="checkbox"
         onchange="setSounds(this.checked)">
     </div>
+
     <p class="muted">Volume</p>
     <input class="range" id="volumeControl" type="range"
-      min="0" max="100" value="25" oninput="setVolume(this.value)">
+      min="0" max="100" value="25"
+      oninput="setVolume(this.value)">
     <p class="muted" id="volumeLabel">25%</p>
+
     <button class="btn secondary" onclick="testSound()">Test sound 🔊</button>
   </div>
 
   <div class="card">
     <h2>🎨 Appearance</h2>
+
     <div class="setting-row">
       <strong>Dark mode</strong>
       <input class="switch" id="darkToggle" type="checkbox"
         checked onchange="setTheme(this.checked)">
     </div>
+
     <p class="muted">Choose your highlight colour</p>
     <div class="grid">
       <button class="small-btn" onclick="setAccent('green')">💚 Emerald</button>
@@ -393,16 +541,80 @@ function localPointsKey() {
 }
 
 function updateBalance() {
-  document.getElementById('balance').textContent = demoPoints + ' points';
-  document.getElementById('walletBalance').textContent = demoPoints + ' points';
+  const points = Math.max(0, Number(demoPoints) || 0);
+  const usd = points / 1000;
+  document.getElementById('balance').textContent = points.toLocaleString() + ' points';
+  document.getElementById('walletBalance').textContent = points.toLocaleString() + ' points';
+  document.getElementById('walletCashValue').textContent = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(usd) + ' USD';
+  renderLocalCurrency(usd);
   const gamePoints = document.getElementById('gamePoints');
-  if (gamePoints) gamePoints.textContent = 'Your points: ' + demoPoints;
+  if (gamePoints) gamePoints.textContent = 'Your points: ' + points.toLocaleString();
   if (currentUser) {
-    localStorage.setItem(localPointsKey(), String(demoPoints));
-    document.getElementById('accountStatus').textContent =
-      'Member · ' + demoPoints.toLocaleString() + ' pts';
+    localStorage.setItem(localPointsKey(), String(points));
+    document.getElementById('accountStatus').textContent = 'Member · ' + points.toLocaleString() + ' pts';
   }
 }
+
+/* WORLDWIDE WALLET DISPLAY — estimated local conversion only; never a payout quote. */
+const COUNTRY_CURRENCY = {KE:'KES',US:'USD',GB:'GBP',UG:'UGX',TZ:'TZS',NG:'NGN',GH:'GHS',ZA:'ZAR',RW:'RWF',ET:'ETB',IN:'INR',PH:'PHP',AU:'AUD',CA:'CAD',NZ:'NZD',DE:'EUR',FR:'EUR',IE:'EUR',NL:'EUR',ES:'EUR',IT:'EUR',PT:'EUR',BR:'BRL',MX:'MXN',JP:'JPY',SG:'SGD',AE:'AED',SA:'SAR'};
+let latestRates = {USD:1};
+function selectedCountry(){ return document.getElementById('memberCountry')?.value || localStorage.getItem('cf_country') || 'KE'; }
+function renderLocalCurrency(usd){
+  const country=selectedCountry();
+  const currency=COUNTRY_CURRENCY[country];
+  const el=document.getElementById('localCashValue');
+  if(!el) return;
+  if(!currency){el.textContent='Local currency estimate unavailable for this country. USD value shown above.';return;}
+  const rate=latestRates[currency];
+  if(!rate){el.textContent='Local currency estimate is loading. USD value shown above.';return;}
+  try { el.textContent='Estimated local value: '+new Intl.NumberFormat(undefined,{style:'currency',currency}).format(usd*rate)+' '+currency; }
+  catch(e){el.textContent='Estimated local value: '+(usd*rate).toFixed(2)+' '+currency;}
+}
+function buildPayoutMethods(){
+  const country=selectedCountry();
+  const select=document.getElementById('payoutMethod');
+  if(!select) return;
+  const choices=[];
+  if(country==='KE') choices.push(['mpesa','M-Pesa (Kenya)']);
+  choices.push(['paypal','PayPal (where recipient payouts are supported)']);
+  choices.push(['bank','Bank transfer (subject to provider and country approval)']);
+  if(['UG','TZ','GH','ZA','RW','NG'].includes(country)) choices.push(['mobile_money','Local mobile money (provider to be confirmed)']);
+  choices.push(['other','Other supported local method (to be confirmed)']);
+  const saved=localStorage.getItem('cf_payout_method_'+country) || choices[0][0];
+  select.innerHTML=choices.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('');
+  select.value=choices.some(x=>x[0]===saved)?saved:choices[0][0];
+}
+function saveCountryAndRefresh(){
+  const country=selectedCountry();
+  localStorage.setItem('cf_country',country);
+  buildPayoutMethods();
+  updateBalance();
+  if(currentUser) db.auth.updateUser({data:{country_code:country}}).then(({error})=>{if(error) console.warn('Could not save country to account metadata:',error.message);});
+}
+function savePayoutPreference(){
+  localStorage.setItem('cf_payout_method_'+selectedCountry(),document.getElementById('payoutMethod').value);
+}
+async function loadExchangeRates(){
+  const status=document.getElementById('exchangeRateStatus');
+  try{
+    const response=await fetch('https://open.er-api.com/v6/latest/USD');
+    if(!response.ok) throw new Error('Rate service unavailable');
+    const data=await response.json();
+    if(data.result!=='success' || !data.rates) throw new Error('Rate data unavailable');
+    latestRates=data.rates;
+    if(status) status.textContent='Exchange rates updated: '+(data.time_last_update_utc || 'latest available feed')+'. Local values are estimates and may differ from provider rates and fees.';
+  }catch(error){
+    if(status) status.textContent='Live exchange rates could not load. USD value remains available.';
+  }
+  renderLocalCurrency((Number(demoPoints)||0)/1000);
+}
+function loadWalletPreferences(){
+  const country=localStorage.getItem('cf_country') || 'KE';
+  const select=document.getElementById('memberCountry');
+  if(select) select.value=COUNTRY_CURRENCY[country] || country==='OTHER' ? country : 'OTHER';
+  buildPayoutMethods();
+  loadExchangeRates();
+  }
 
 function showPointsToast(amount, total) {
   const toast = document.getElementById('pointsToast');
@@ -418,6 +630,7 @@ async function loadMemberPoints() {
   demoPoints = cached;
   updateBalance();
 
+  // The Supabase table/RPC below syncs each member's balance across devices.
   const { data, error } = await db
     .from('member_points')
     .select('points')
@@ -436,6 +649,7 @@ async function awardPoints(amount, reason = 'Reward') {
   amount = Math.max(0, Math.floor(Number(amount) || 0));
   if (!amount) return;
 
+  // Update the screen immediately so the member sees the reward at once.
   demoPoints += amount;
   updateBalance();
   showPointsToast(amount, demoPoints);
@@ -443,6 +657,7 @@ async function awardPoints(amount, reason = 'Reward') {
 
   if (!currentUser) return;
 
+  // The database function increments the balance safely for this signed-in member.
   const { data, error } = await db.rpc('add_demo_points', {
     points_to_add: amount
   });
@@ -456,21 +671,18 @@ async function awardPoints(amount, reason = 'Reward') {
 
   demoPoints = Number(data);
   updateBalance();
-}
+} 
 
 function dailyCheckin() {
   const today = new Date().toLocaleDateString('en-CA');
   const key = 'cf_checkin_' + (currentUser?.id || 'guest');
   const message = document.getElementById('checkinMessage');
-
   if (localStorage.getItem(key) === today) {
     if (message) message.textContent = 'You have already checked in today.';
     return;
   }
-
   localStorage.setItem(key, today);
   awardPoints(5, 'Daily check-in');
-
   if (message) message.textContent = 'Daily check-in complete! 5 demo points added.';
   const button = document.getElementById('dailyCheckinButton');
   if (button) button.textContent = 'Completed today ✓';
@@ -516,6 +728,7 @@ async function signUp() {
   }
 
   msg.textContent = 'Creating account...';
+
   const {data,error} = await db.auth.signUp({email,password});
 
   if (error) {
@@ -542,6 +755,7 @@ async function signIn() {
   }
 
   msg.textContent = 'Signing in...';
+
   const {data,error} = await db.auth.signInWithPassword({email,password});
 
   if (error) {
@@ -577,7 +791,10 @@ db.auth.onAuthStateChange((_event,session) => {
   }
 });
 
-/* AUDIO ENGINE */
+/* AUDIO ENGINE
+   Original synthesised background loop.
+   Audio starts only after the user switches music on.
+*/
 let audioContext = null;
 let musicTimer = null;
 let musicStep = 0;
@@ -635,6 +852,7 @@ function playClickSound() {
 
 function playWinSound() {
   if (!soundsOn) return;
+  // Bright three-note rising reward chime.
   playTone(523.25,0.16,'sine',0.11);
   setTimeout(() => playTone(659.25,0.17,'sine',0.11),105);
   setTimeout(() => playTone(783.99,0.28,'sine',0.13),215);
@@ -643,6 +861,7 @@ function playWinSound() {
 
 function playLoseSound() {
   if (!soundsOn) return;
+  // Soft descending tones: noticeable, but not harsh.
   playTone(392,0.16,'triangle',0.075);
   setTimeout(() => playTone(311.13,0.22,'triangle',0.07),135);
   setTimeout(() => playTone(233.08,0.28,'sine',0.055),280);
@@ -721,6 +940,7 @@ function setAccent(name) {
 }
 
 function loadSettings() {
+  loadWalletPreferences();
   document.getElementById('musicToggle').checked = musicOn;
   document.getElementById('soundToggle').checked = soundsOn;
 
@@ -735,8 +955,7 @@ function loadSettings() {
   const accent = localStorage.getItem('cf_accent') || 'green';
   setAccent(accent);
 }
-
-/* GAME MENU */
+  /* GAME MENU */
 function openGame(game) {
   showPage('gamePage');
   const title = document.getElementById('gameTitle');
