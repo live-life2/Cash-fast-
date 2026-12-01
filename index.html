@@ -5,54 +5,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cash Fast</title>
-  .transactions {
-  background: white;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #ddd;
-}
 
-.transactions h2 {
-  color: #087b48;
-}
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f4f7fb;
+  background: #f1f6f3;
   color: #172033;
 }
+
 header {
   background: #087b48;
   color: white;
-  padding: 25px;
   text-align: center;
+  padding: 22px 12px;
 }
+
 main {
-  padding: 20px;
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
+  padding: 16px;
 }
-.balance {
-  background: #087b48;
-  color: white;
-  padding: 25px;
-  border-radius: 15px;
-}
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 20px;
-}
-.card {
+
+section, .panel, .transactions {
   background: white;
-  padding: 20px;
-  border-radius: 12px;
-  text-align: center;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 16px;
   box-shadow: 0 2px 8px #ddd;
 }
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
 button {
   background: #087b48;
   color: white;
@@ -60,90 +53,274 @@ button {
   padding: 13px;
   border-radius: 8px;
   width: 100%;
-  margin-top: 12px;
+  margin-top: 9px;
+  font-size: 15px;
+  cursor: pointer;
 }
+
+button:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #e4f2e9;
+  color: #087b48;
+}
+
+.balance {
+  background: #087b48;
+  color: white;
+  padding: 20px;
+  border-radius: 14px;
+}
+
+.balance h1 {
+  margin: 8px 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  padding: 16px 10px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #ddd;
+}
+
+.game-icon {
+  font-size: 35px;
+}
+
+.card button {
+  font-size: 13px;
+}
+
+.points {
+  background: #e4f2e9;
+  color: #087b48;
+  border-radius: 10px;
+  padding: 13px;
+  margin-bottom: 14px;
+  font-weight: bold;
+}
+
+.game-area {
+  text-align: center;
+  padding: 12px 0;
+}
+
+.game-area h2 {
+  color: #087b48;
+}
+
+.big-number {
+  font-size: 38px;
+  font-weight: bold;
+  margin: 18px;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.memory-card {
+  font-size: 27px;
+  padding: 13px 0;
+  background: #e4f2e9;
+  color: #087b48;
+  border-radius: 9px;
+  min-height: 58px;
+}
+
+.memory-card:disabled {
+  background: #087b48;
+  color: white;
+  opacity: 1;
+}
+
+.hidden {
+  display: none;
+}
+
+.notice {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
 footer {
   text-align: center;
-  padding: 25px;
+  padding: 20px;
   color: #777;
+  font-size: 13px;
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1> CASH FAST </h1>
-<p>Earn. Complete tasks. Get rewarded.</p>
+  <h1>CASH FAST</h1>
+  <p>Earn. Play. Complete tasks. Get rewarded.</p>
 </header>
+
 <main>
 
 <section id="authBox">
   <h2>Welcome to Cash Fast</h2>
-  <p>Create an account or log in to continue.</p>
+  <p>Create an account or log in.</p>
 
-  <input id="email" type="email" placeholder="Your email address">
-  <input id="password" type="password" placeholder="Create password">
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password (at least 6 characters)">
 
   <button onclick="signUp()">Create Account</button>
   <button onclick="logIn()">Log In</button>
 
-  <p id="authMessage"></p>
+  <p id="authMessage" class="notice"></p>
 </section>
 
 <div class="balance">
-<h3>My Wallet</h3>
-<h1>KSh 0.00</h1>
-<p>Demo balance – no real earnings yet</p>
-<button onclick="alert('M-Pesa withdrawals will be activated after payment integration.')">Withdraw to M-Pesa</button>
+  <h3>My Wallet</h3>
+  <h1>KSh 0.00</h1>
+  <p>Demo wallet – no real earnings yet.</p>
+  <button onclick="alert('M-Pesa withdrawals will be activated after secure payment integration.')">
+    Withdraw to M-Pesa
+  </button>
 </div>
-<h2>Earn Money</h2>
+
+<section>
+  <h2>My Games</h2>
+
+  <div class="points">
+    ⭐ My Demo Points: <span id="points">0</span>
+  </div>
+
+  <p class="notice">
+    Play free games and collect demonstration points.
+    These points are stored on this device and are not cash.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="game-icon">🎡</div>
+      <h3>Lucky Spin</h3>
+      <p>One free spin daily.</p>
+      <button onclick="openGame('spin')">Play</button>
+    </div>
+
+    <div class="card">
+      <div class="game-icon">🔢</div>
+      <h3>Number Puzzle</h3>
+      <p>Solve number challenges.</p>
+      <button onclick="openGame('puzzle')">Play</button>
+    </div>
+
+    <div class="card">
+      <div class="game-icon">🧠</div>
+      <h3>Memory Match</h3>
+      <p>Find matching cards.</p>
+      <button onclick="openGame('memory')">Play</button>
+    </div>
+
+    <div class="card">
+      <div class="game-icon">⚡</div>
+      <h3>Quick Tap</h3>
+      <p>Test your reaction speed.</p>
+      <button onclick="openGame('tap')">Play</button>
+    </div>
+
+  </div>
+</section>
+
+<section id="gamePanel" class="hidden">
+  <button class="secondary" onclick="closeGame()">← Back to Games</button>
+  <div id="gameContent" class="game-area"></div>
+</section>
+
+<section>
+  <h2>Premium Games</h2>
+  <div class="card">
+    <div class="game-icon">🏆</div>
+    <h3>Premium Challenges</h3>
+    <p>Entry-fee competitions and cash prizes.</p>
+    <button disabled>Coming Soon</button>
+    <p class="notice">
+      Not accepting deposits or entries. Activation requires
+      applicable licences, legal review and payment safeguards.
+    </p>
+  </div>
+</section>
+
 <div class="cards">
-<div class="card">📺<h3>Watch Ads</h3><p>Coming soon</p></div>
-<div class="card">👥<h3>Refer Friends</h3><p>Coming soon</p></div>
-<div class="card">🎮<h3>Play Games</h3><p>Coming soon</p></div>
-<div class="card">📝<h3>Paid Tasks</h3><p>Coming soon</p></div>
-<div class="card">📊<h3>Surveys</h3><p>Coming soon</p></div>
-<div class="card">📅<h3>Daily Check-in</h3><p>Coming soon</p></div>
+  <div class="card">📺<h3>Watch Ads</h3><p>Coming soon</p></div>
+  <div class="card">👥<h3>Refer Friends</h3><p>Coming soon</p></div>
+  <div class="card">📝<h3>Paid Tasks</h3><p>Coming soon</p></div>
+  <div class="card">📊<h3>Surveys</h3><p>Coming soon</p></div>
+  <div class="card">📅<h3>Daily Check-in</h3><p>Coming soon</p></div>
 </div>
-  
+
 <div class="transactions">
-  <h2>Transaction History</h2>
-  <p>No transactions yet.</p>
+  <h2>Game History</h2>
+  <div id="history">No games played yet.</div>
 </div>
 
 </main>
+
 <footer>© 2026 Cash Fast. All rights reserved.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+// SUPABASE CONNECTION
 const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
 const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let supabaseClient = null;
+
+if (
+  window.supabase &&
+  !SUPABASE_URL.includes("PASTE_") &&
+  !SUPABASE_KEY.includes("PASTE_")
+) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
 
 async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("authMessage");
 
-  if (!email || password.length < 6) {
-    message.textContent = "Enter a valid email and password (at least 6 characters).";
+  if (!supabaseClient) {
+    message.textContent = "Please connect Supabase first.";
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password
+  if (!email || password.length < 6) {
+    message.textContent = "Enter a valid email and password of at least 6 characters.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password
   });
 
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Account created! Check your email for confirmation if required.";
-  }
+  message.textContent = error
+    ? error.message
+    : "Account created! Check your email if confirmation is required.";
 }
 
 async function logIn() {
@@ -151,20 +328,249 @@ async function logIn() {
   const password = document.getElementById("password").value;
   const message = document.getElementById("authMessage");
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
+  if (!supabaseClient) {
+    message.textContent = "Please connect Supabase first.";
+    return;
+  }
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
   });
 
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Welcome back to Cash Fast!";
-  }
+  message.textContent = error
+    ? error.message
+    : "Welcome back to Cash Fast!";
 }
 
-console.log("Cash Fast Supabase connected!");
+// DEMO POINTS
+let points = Number(localStorage.getItem("cashFastDemoPoints")) || 0;
+
+function updatePoints() {
+  document.getElementById("points").textContent = points;
+  localStorage.setItem("cashFastDemoPoints", points);
+}
+
+function addPoints(amount, game) {
+  points += amount;
+  updatePoints();
+  addHistory(game + ": +" + amount + " demo points");
+}
+
+function addHistory(message) {
+  const history = document.getElementById("history");
+
+  if (history.textContent === "No games played yet.") {
+    history.textContent = "";
+  }
+
+  const item = document.createElement("p");
+  item.textContent = "• " + message;
+  history.prepend(item);
+}
+
+updatePoints();
+
+// OPEN GAMES
+function openGame(game) {
+  const panel = document.getElementById("gamePanel");
+  const content = document.getElementById("gameContent");
+
+  panel.classList.remove("hidden");
+
+  if (game === "spin") showSpin(content);
+  if (game === "puzzle") showPuzzle(content);
+  if (game === "memory") showMemory(content);
+  if (game === "tap") showTap(content);
+
+  panel.scrollIntoView({ behavior: "smooth" });
+}
+
+function closeGame() {
+  document.getElementById("gamePanel").classList.add("hidden");
+  document.getElementById("gameContent").innerHTML = "";
+}
+
+// LUCKY SPIN
+function showSpin(content) {
+  const today = new Date().toLocaleDateString();
+  const alreadyPlayed = localStorage.getItem("cashFastSpinDate") === today;
+
+  content.innerHTML = `
+    <h2>🎡 Lucky Spin</h2>
+    <p>Try your free daily spin!</p>
+    <div class="big-number">🎡</div>
+    <button id="spinButton" ${alreadyPlayed ? "disabled" : ""}>
+      ${alreadyPlayed ? "Come back tomorrow" : "SPIN NOW"}
+    </button>
+    <p id="spinResult"></p>
+  `;
+
+  if (alreadyPlayed) return;
+
+  document.getElementById("spinButton").onclick = function() {
+    this.disabled = true;
+
+    const prizes = [2, 5, 10, 15, 20];
+    const prize = prizes[Math.floor(Math.random() * prizes.length)];
+
+    localStorage.setItem("cashFastSpinDate", today);
+    addPoints(prize, "Lucky Spin");
+
+    document.getElementById("spinResult").textContent =
+      "You collected " + prize + " demo points!";
+
+  };
+}
+
+// NUMBER PUZZLE
+function showPuzzle(content) {
+  const a = Math.floor(Math.random() * 20) + 1;
+  const b = Math.floor(Math.random() * 20) + 1;
+
+  content.innerHTML = `
+    <h2>🔢 Number Puzzle</h2>
+    <p>Solve this addition question.</p>
+    <div class="big-number">${a} + ${b} = ?</div>
+    <input id="puzzleAnswer" type="number" placeholder="Your answer">
+    <button id="puzzleButton">Submit Answer</button>
+    <p id="puzzleResult"></p>
+  `;
+
+  document.getElementById("puzzleButton").onclick = function() {
+    const answer = document.getElementById("puzzleAnswer").value;
+    const result = document.getElementById("puzzleResult");
+
+    if (answer === "") {
+      result.textContent = "Enter your answer first.";
+      return;
+    }
+
+    if (Number(answer) === a + b) {
+      result.textContent = "Correct! You earned 5 demo points.";
+      addPoints(5, "Number Puzzle");
+      this.disabled = true;
+    } else {
+      result.textContent = "Not quite! Try again.";
+    }
+  };
+}
+
+// MEMORY MATCH
+function showMemory(content) {
+  const symbols = ["🍎", "🍋", "🍇", "🍒"];
+  let cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+  let selected = [];
+  let matched = [];
+  let locked = false;
+
+  content.innerHTML = `
+    <h2>🧠 Memory Match</h2>
+    <p>Find all four matching pairs.</p>
+    <p id="memoryScore">Pairs found: 0 / 4</p>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <p id="memoryResult"></p>
+  `;
+
+  const grid = document.getElementById("memoryGrid");
+
+  cards.forEach((symbol, index) => {
+    const button = document.createElement("button");
+    button.className = "memory-card";
+    button.textContent = "?";
+
+    button.onclick = function() {
+      if (locked || matched.includes(index) || selected.includes(index)) return;
+
+      button.textContent = symbol;
+      selected.push(index);
+
+      if (selected.length === 2) {
+        locked = true;
+        const [first, second] = selected;
+
+        if (cards[first] === cards[second]) {
+          matched.push(first, second);
+          selected = [];
+          locked = false;
+
+          addPoints(5, "Memory Match");
+          document.getElementById("memoryScore").textContent =
+            "Pairs found: " + matched.length / 2 + " / 4";
+
+          if (matched.length === 8) {
+            document.getElementById("memoryResult").textContent =
+              "Excellent! You found every pair.";
+          }
+        } else {
+          setTimeout(() => {
+            grid.children[first].textContent = "?";
+            grid.children[second].textContent = "?";
+            selected = [];
+            locked = false;
+          }, 800);
+        }
+      }
+    };
+
+    grid.appendChild(button);
+  });
+}
+
+// QUICK TAP
+let tapTimer = null;
+let tapStart = 0;
+
+function showTap(content) {
+  content.innerHTML = `
+    <h2>⚡ Quick Tap</h2>
+    <p>Press Start and wait for the green button.</p>
+    <button id="tapStart">Start Game</button>
+    <button id="tapTarget" class="secondary" disabled>WAIT...</button>
+    <p id="tapResult"></p>
+  `;
+
+  const startButton = document.getElementById("tapStart");
+  const target = document.getElementById("tapTarget");
+  const result = document.getElementById("tapResult");
+
+  startButton.onclick = function() {
+    clearTimeout(tapTimer);
+    startButton.disabled = true;
+    target.disabled = true;
+    target.textContent = "WAIT...";
+    result.textContent = "Get ready!";
+
+    tapTimer = setTimeout(() => {
+      tapStart = Date.now();
+      target.disabled = false;
+      target.textContent = "TAP NOW!";
+    }, 1500 + Math.random() * 2500);
+  };
+
+  target.onclick = function() {
+    if (!tapStart) return;
+
+    const reaction = Date.now() - tapStart;
+    tapStart = 0;
+    target.disabled = true;
+    startButton.disabled = false;
+    target.textContent = "PLAY AGAIN";
+
+    if (reaction < 700) {
+      result.textContent = "Great reaction! " + reaction + " ms. +5 demo points.";
+      addPoints(5, "Quick Tap");
+    } else {
+      result.textContent = reaction + " ms. Try to be faster!";
+    }
+  };
+}
 </script>
+
 </body>
 </html>
-
