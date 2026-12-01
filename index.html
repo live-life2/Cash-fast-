@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,217 +5,137 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d25">
 <title>Cash Fast</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#101d25;
-  --surface:#192a33;
-  --surface2:#223640;
-  --text:#f4faf6;
-  --muted:#a6b9b0;
-  --green:#39d98a;
-  --green-dark:#087b48;
-  --gold:#e9c46a;
-  --border:#30434b;
+  --bg:#101d25; --surface:#192a33; --surface2:#223640;
+  --text:#f4faf6; --muted:#a6b9b0; --green:#39d98a;
+  --green-dark:#087b48; --gold:#e9c46a; --border:#30434b;
   --danger:#ff7777;
 }
 body.light {
-  --bg:#f1f6f3;
-  --surface:#ffffff;
-  --surface2:#e6f0e9;
-  --text:#17251d;
-  --muted:#63746a;
-  --green:#087b48;
-  --green-dark:#075b37;
-  --gold:#b58a2d;
-  --border:#dce7df;
+  --bg:#f1f6f3; --surface:#ffffff; --surface2:#e6f0e9;
+  --text:#17251d; --muted:#63746a; --green:#087b48;
+  --green-dark:#075b37; --gold:#b58a2d; --border:#dce7df;
 }
 * {box-sizing:border-box}
 body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  transition:background .25s,color .25s;
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; transition:background .25s,color .25s;
 }
 button,input {font:inherit}
 button {cursor:pointer}
 .topbar {
-  background:var(--surface);
-  border-bottom:1px solid var(--border);
-  padding:17px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  position:sticky;
-  top:0;
-  z-index:10;
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:17px; display:flex; justify-content:space-between;
+  align-items:center; position:sticky; top:0; z-index:10;
 }
 .logo {font-size:23px;font-weight:900;letter-spacing:1px}
 .logo span {color:var(--green)}
 .status {font-size:12px;color:var(--muted)}
-.page {
-  display:none;
-  max-width:760px;
-  margin:auto;
-  padding:20px 16px 110px;
-}
+.page {display:none;max-width:760px;margin:auto;padding:20px 16px 110px}
 .page.active {display:block}
 h1 {font-size:26px;margin:6px 0}
 h2 {font-size:19px}
 p {line-height:1.5}
 .muted {color:var(--muted)}
 .card {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:18px;
-  margin:14px 0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:18px;margin:14px 0;
 }
 .hero {
   background:linear-gradient(135deg,#123c30,#087b48 65%,#1a7051);
-  border-radius:22px;
-  padding:24px;
-  margin:18px 0;
-  color:white;
+  border-radius:22px;padding:24px;margin:18px 0;color:white;
   box-shadow:0 10px 30px #0003;
 }
 .hero small {color:#d0f4df}
-.hero strong {
-  display:block;
-  font-size:35px;
-  margin:10px 0;
-}
-.grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
+.hero strong {display:block;font-size:35px;margin:10px 0}
+.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile {
-  background:var(--surface);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:17px;
-  padding:17px 13px;
-  text-align:left;
-  min-height:115px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:17px;
+  padding:17px 13px;text-align:left;min-height:115px;
 }
 .tile:active {transform:scale(.98)}
 .emoji {font-size:28px;display:block;margin-bottom:10px}
 .tile strong {display:block;margin-bottom:6px}
 .tile small {color:var(--muted);line-height:1.4}
 .btn {
-  background:var(--green);
-  color:#08251a;
-  border:0;
-  padding:14px 17px;
-  border-radius:12px;
-  font-weight:800;
-  width:100%;
-  margin-top:10px;
+  background:var(--green);color:#08251a;border:0;
+  padding:14px 17px;border-radius:12px;font-weight:800;
+  width:100%;margin-top:10px;
 }
 .btn.secondary {
-  background:var(--surface2);
-  color:var(--text);
+  background:var(--surface2);color:var(--text);
   border:1px solid var(--border);
 }
 .btn.gold {background:var(--gold);color:#34270a}
 .btn:disabled {opacity:.5;cursor:not-allowed}
 input {
-  width:100%;
-  background:var(--bg);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:11px;
-  padding:14px;
-  margin:7px 0 14px;
+  width:100%;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:11px;
+  padding:14px;margin:7px 0 14px;
 }
 label {font-size:13px;font-weight:bold}
 .nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:12;
-  display:flex;
-  justify-content:space-around;
-  background:var(--surface);
+  position:fixed;bottom:0;left:0;right:0;z-index:12;
+  display:flex;justify-content:space-around;background:var(--surface);
   border-top:1px solid var(--border);
   padding:8px 2px calc(8px + env(safe-area-inset-bottom));
 }
 .nav button {
-  border:0;
-  background:none;
-  color:var(--muted);
-  font-size:10px;
-  min-width:45px;
-  padding:4px;
+  border:0;background:none;color:var(--muted);
+  font-size:10px;min-width:45px;padding:4px;
 }
 .nav button span {display:block;font-size:21px;margin-bottom:3px}
 .nav button.selected {color:var(--green);font-weight:bold}
 .notice {
-  background:var(--surface2);
-  border:1px solid var(--border);
-  color:var(--muted);
-  border-radius:12px;
-  padding:13px;
-  font-size:13px;
-  line-height:1.5;
-  margin:13px 0;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);border-radius:12px;padding:13px;
+  font-size:13px;line-height:1.5;margin:13px 0;
 }
 .notice.warning {border-color:#987a35;color:var(--gold)}
 .back {
-  background:none;
-  border:0;
-  color:var(--green);
-  font-weight:bold;
-  padding:5px 0 15px;
+  background:none;border:0;color:var(--green);
+  font-weight:bold;padding:5px 0 15px;
 }
 .gamebox {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:20px;
-  text-align:center;
-  margin-top:15px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:20px;text-align:center;margin-top:15px;
 }
 .big {font-size:42px;font-weight:900;margin:22px 0}
 .option {
-  width:100%;
-  border:1px solid var(--border);
-  background:var(--surface2);
-  color:var(--text);
-  padding:17px;
-  border-radius:12px;
-  margin:6px 0;
-  font-size:18px;
+  width:100%;border:1px solid var(--border);
+  background:var(--surface2);color:var(--text);
+  padding:17px;border-radius:12px;margin:6px 0;font-size:18px;
 }
 .setting-row {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:13px 0;border-bottom:1px solid var(--border);
 }
 .setting-row:last-child {border:0}
-.switch {
-  width:48px;
-  height:27px;
-  accent-color:var(--green);
-}
+.switch {width:48px;height:27px;accent-color:var(--green)}
 .range {width:100%;accent-color:var(--green)}
 .small-btn {
-  background:var(--surface2);
-  border:1px solid var(--border);
-  color:var(--text);
-  border-radius:10px;
-  padding:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);border-radius:10px;padding:10px;
 }
 .hidden {display:none!important}
 .gold-text {color:var(--gold)}
+.points-toast {
+  position:fixed;top:75px;left:50%;transform:translateX(-50%);
+  z-index:30;background:#087b48;color:white;padding:13px 18px;
+  border-radius:12px;font-weight:bold;box-shadow:0 5px 20px #0004;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+  width:max-content;max-width:90%;
+}
+.points-toast.show {opacity:1}
+.points-pill {
+  display:inline-block;background:var(--surface2);color:var(--green);
+  border:1px solid var(--border);padding:9px 13px;border-radius:20px;
+  font-weight:bold;font-size:13px;
+}
 @media(max-width:360px) {
   .grid {grid-template-columns:1fr}
   .nav button {font-size:9px}
@@ -230,6 +149,7 @@ label {font-size:13px;font-weight:bold}
   <div class="logo">CASH <span>FAST</span></div>
   <div class="status" id="accountStatus">Welcome</div>
 </header>
+<div id="pointsToast" class="points-toast" aria-live="polite"></div>
 
 <!-- LOGIN -->
 <main id="authPage" class="page active">
@@ -254,36 +174,29 @@ label {font-size:13px;font-weight:bold}
 <main id="homePage" class="page">
   <h1>Hello, welcome back 👋</h1>
   <p class="muted">Your Cash Fast dashboard</p>
-
   <div class="hero">
     <small>YOUR DEMO POINTS</small>
     <strong id="balance">0 points</strong>
     <small>Enjoy exploring Cash Fast</small>
   </div>
-
   <div class="grid">
     <button class="tile" onclick="showPage('earnPage')">
       <span class="emoji">💼</span>
-      <strong>Earn</strong>
-      <small>Discover activities</small>
+      <strong>Earn</strong><small>Discover activities</small>
     </button>
     <button class="tile" onclick="showPage('gamesPage')">
       <span class="emoji">🎮</span>
-      <strong>Games</strong>
-      <small>Play free games</small>
+      <strong>Games</strong><small>Play free games</small>
     </button>
     <button class="tile" onclick="showPage('walletPage')">
       <span class="emoji">👛</span>
-      <strong>Wallet</strong>
-      <small>View your balance</small>
+      <strong>Wallet</strong><small>View your balance</small>
     </button>
     <button class="tile" onclick="showPage('settingsPage')">
       <span class="emoji">⚙️</span>
-      <strong>Settings</strong>
-      <small>Personalise your app</small>
+      <strong>Settings</strong><small>Personalise your app</small>
     </button>
   </div>
-
   <div class="card">
     <h2>🌟 Make yourself at home</h2>
     <p class="muted">Explore games, check your account and customise your experience.</p>
@@ -295,7 +208,6 @@ label {font-size:13px;font-weight:bold}
 <main id="earnPage" class="page">
   <h1>Earn 💚</h1>
   <p class="muted">Our planned earning opportunities</p>
-
   <div class="card">
     <h2>📺 Watch adverts</h2>
     <p class="muted">Approved rewarded advertising campaigns.</p>
@@ -308,8 +220,9 @@ label {font-size:13px;font-weight:bold}
   </div>
   <div class="card">
     <h2>✅ Daily check-in</h2>
-    <p class="muted">Daily activities and rewards.</p>
-    <button class="btn secondary" disabled>Coming soon</button>
+    <p class="muted">Claim 5 demo points once each day.</p>
+    <button class="btn gold" id="dailyCheckinButton" onclick="dailyCheckin()">Claim daily points</button>
+    <p class="muted" id="checkinMessage"></p>
   </div>
   <div class="card">
     <h2>📝 Tasks and surveys</h2>
@@ -325,23 +238,19 @@ label {font-size:13px;font-weight:bold}
   <div class="grid">
     <button class="tile" onclick="openGame('tap')">
       <span class="emoji">⚡</span>
-      <strong>Quick Tap</strong>
-      <small>Test your speed</small>
+      <strong>Quick Tap</strong><small>Test your speed</small>
     </button>
     <button class="tile" onclick="openGame('math')">
       <span class="emoji">🧠</span>
-      <strong>Math Challenge</strong>
-      <small>Test your brain</small>
+      <strong>Math Challenge</strong><small>Test your brain</small>
     </button>
     <button class="tile" onclick="openGame('spin')">
       <span class="emoji">🎡</span>
-      <strong>Lucky Spin</strong>
-      <small>Try your luck</small>
+      <strong>Lucky Spin</strong><small>Try your luck</small>
     </button>
     <button class="tile" onclick="openGame('memory')">
       <span class="emoji">🃏</span>
-      <strong>Memory Match</strong>
-      <small>Find matching pairs</small>
+      <strong>Memory Match</strong><small>Find matching pairs</small>
     </button>
   </div>
   <div class="notice warning">
@@ -355,6 +264,7 @@ label {font-size:13px;font-weight:bold}
   <button class="back" onclick="showPage('gamesPage')">← All games</button>
   <h1 id="gameTitle">Game</h1>
   <p class="muted" id="gameDescription"></p>
+  <div class="points-pill" id="gamePoints">Your points: 0</div>
   <div id="gameContent" class="gamebox"></div>
 </main>
 
@@ -392,10 +302,8 @@ label {font-size:13px;font-weight:bold}
 <main id="settingsPage" class="page">
   <h1>Settings ⚙️</h1>
   <p class="muted">Make Cash Fast feel like yours.</p>
-
   <div class="card">
     <h2>🎵 Music and sound</h2>
-
     <div class="setting-row">
       <div>
         <strong>Background music</strong>
@@ -404,7 +312,6 @@ label {font-size:13px;font-weight:bold}
       <input class="switch" id="musicToggle" type="checkbox"
         onchange="setMusic(this.checked)">
     </div>
-
     <div class="setting-row">
       <div>
         <strong>Sound effects</strong>
@@ -413,25 +320,20 @@ label {font-size:13px;font-weight:bold}
       <input class="switch" id="soundToggle" type="checkbox"
         onchange="setSounds(this.checked)">
     </div>
-
     <p class="muted">Volume</p>
     <input class="range" id="volumeControl" type="range"
-      min="0" max="100" value="25"
-      oninput="setVolume(this.value)">
+      min="0" max="100" value="25" oninput="setVolume(this.value)">
     <p class="muted" id="volumeLabel">25%</p>
-
     <button class="btn secondary" onclick="testSound()">Test sound 🔊</button>
   </div>
 
   <div class="card">
     <h2>🎨 Appearance</h2>
-
     <div class="setting-row">
       <strong>Dark mode</strong>
       <input class="switch" id="darkToggle" type="checkbox"
         checked onchange="setTheme(this.checked)">
     </div>
-
     <p class="muted">Choose your highlight colour</p>
     <div class="grid">
       <button class="small-btn" onclick="setAccent('green')">💚 Emerald</button>
@@ -483,12 +385,95 @@ const db = window.supabase.createClient(
 let currentUser = null;
 
 /* DEMO BALANCE */
-let demoPoints = Number(localStorage.getItem('cf_demo_points') || 0);
+let demoPoints = 0;
+let toastTimer = null;
+
+function localPointsKey() {
+  return 'cf_demo_points_' + (currentUser?.id || 'guest');
+}
 
 function updateBalance() {
   document.getElementById('balance').textContent = demoPoints + ' points';
   document.getElementById('walletBalance').textContent = demoPoints + ' points';
-  localStorage.setItem('cf_demo_points', demoPoints);
+  const gamePoints = document.getElementById('gamePoints');
+  if (gamePoints) gamePoints.textContent = 'Your points: ' + demoPoints;
+  if (currentUser) {
+    localStorage.setItem(localPointsKey(), String(demoPoints));
+    document.getElementById('accountStatus').textContent =
+      'Member · ' + demoPoints.toLocaleString() + ' pts';
+  }
+}
+
+function showPointsToast(amount, total) {
+  const toast = document.getElementById('pointsToast');
+  toast.textContent = '+' + amount + ' points earned! Total: ' + total;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+async function loadMemberPoints() {
+  if (!currentUser) return;
+  const cached = Number(localStorage.getItem(localPointsKey()) || 0);
+  demoPoints = cached;
+  updateBalance();
+
+  const { data, error } = await db
+    .from('member_points')
+    .select('points')
+    .eq('user_id', currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.warn('Points cloud sync is not set up yet:', error.message);
+    return;
+  }
+  demoPoints = Number(data?.points || 0);
+  updateBalance();
+}
+
+async function awardPoints(amount, reason = 'Reward') {
+  amount = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!amount) return;
+
+  demoPoints += amount;
+  updateBalance();
+  showPointsToast(amount, demoPoints);
+  playWinSound();
+
+  if (!currentUser) return;
+
+  const { data, error } = await db.rpc('add_demo_points', {
+    points_to_add: amount
+  });
+
+  if (error) {
+    console.warn('Could not sync points to Supabase:', error.message);
+    document.getElementById('accountStatus').textContent =
+      'Points not synced · ' + demoPoints + ' pts';
+    return;
+  }
+
+  demoPoints = Number(data);
+  updateBalance();
+}
+
+function dailyCheckin() {
+  const today = new Date().toLocaleDateString('en-CA');
+  const key = 'cf_checkin_' + (currentUser?.id || 'guest');
+  const message = document.getElementById('checkinMessage');
+
+  if (localStorage.getItem(key) === today) {
+    if (message) message.textContent = 'You have already checked in today.';
+    return;
+  }
+
+  localStorage.setItem(key, today);
+  awardPoints(5, 'Daily check-in');
+
+  if (message) message.textContent = 'Daily check-in complete! 5 demo points added.';
+  const button = document.getElementById('dailyCheckinButton');
+  if (button) button.textContent = 'Completed today ✓';
 }
 
 /* NAVIGATION */
@@ -501,7 +486,7 @@ function showPage(id) {
   });
 
   window.scrollTo(0,0);
-  playEffect(650, 0.035);
+  playClickSound();
 }
 
 function showApp() {
@@ -509,6 +494,7 @@ function showApp() {
   document.getElementById('accountStatus').textContent = 'Member';
   document.getElementById('userEmail').textContent = currentUser?.email || '';
   updateBalance();
+  loadMemberPoints();
   showPage('homePage');
 }
 
@@ -530,7 +516,6 @@ async function signUp() {
   }
 
   msg.textContent = 'Creating account...';
-
   const {data,error} = await db.auth.signUp({email,password});
 
   if (error) {
@@ -557,7 +542,6 @@ async function signIn() {
   }
 
   msg.textContent = 'Signing in...';
-
   const {data,error} = await db.auth.signInWithPassword({email,password});
 
   if (error) {
@@ -593,10 +577,7 @@ db.auth.onAuthStateChange((_event,session) => {
   }
 });
 
-/* AUDIO ENGINE
-   Original synthesised background loop.
-   Audio starts only after the user switches music on.
-*/
+/* AUDIO ENGINE */
 let audioContext = null;
 let musicTimer = null;
 let musicStep = 0;
@@ -644,7 +625,33 @@ function playTone(freq,duration,type='sine',level=0.12) {
 
 function playEffect(freq=650,level=0.06) {
   if (!soundsOn) return;
-  playTone(freq,0.12,'sine',level);
+  playTone(freq,0.11,'sine',level);
+}
+
+function playClickSound() {
+  if (!soundsOn) return;
+  playTone(740,0.055,'triangle',0.035);
+}
+
+function playWinSound() {
+  if (!soundsOn) return;
+  playTone(523.25,0.16,'sine',0.11);
+  setTimeout(() => playTone(659.25,0.17,'sine',0.11),105);
+  setTimeout(() => playTone(783.99,0.28,'sine',0.13),215);
+  setTimeout(() => playTone(1046.5,0.32,'triangle',0.07),330);
+}
+
+function playLoseSound() {
+  if (!soundsOn) return;
+  playTone(392,0.16,'triangle',0.075);
+  setTimeout(() => playTone(311.13,0.22,'triangle',0.07),135);
+  setTimeout(() => playTone(233.08,0.28,'sine',0.055),280);
+}
+
+function playCoinSound() {
+  if (!soundsOn) return;
+  playTone(987.77,0.09,'sine',0.09);
+  setTimeout(() => playTone(1318.5,0.19,'sine',0.08),90);
 }
 
 function startMusic() {
@@ -691,8 +698,7 @@ function setVolume(value) {
 
 function testSound() {
   getAudio();
-  playTone(523.25,0.18,'sine',0.1);
-  setTimeout(() => playTone(659.25,0.18,'sine',0.1),180);
+  playWinSound();
 }
 
 /* APPEARANCE */
@@ -795,7 +801,13 @@ function beginTap() {
       document.getElementById('tapStart').disabled=false;
       document.getElementById('tapResult').textContent=
         'Time up! You tapped '+tapCount+' times.';
-      playEffect(420);
+      const earned = Math.floor(tapCount / 5);
+      if (earned > 0) {
+        awardPoints(earned, 'Quick Tap');
+      } else {
+        playLoseSound();
+        document.getElementById('tapResult').textContent += ' Reach 5 taps to earn a demo point.';
+      }
     }
   },1000);
 }
@@ -841,11 +853,11 @@ function checkMath(answer) {
   if (answer===correctAnswer) {
     mathScore++;
     document.getElementById('mathScore').textContent=mathScore;
-    feedback.textContent='Correct! Well done 🎉';
-    playEffect(850);
+    feedback.textContent='Correct! +2 demo points 🎉';
+    awardPoints(2, 'Math Challenge');
   } else {
     feedback.textContent='Not quite. Try the next one!';
-    playEffect(300);
+    playLoseSound();
   }
 }
 
@@ -863,20 +875,17 @@ function spinWheel() {
   button.disabled=true;
   document.getElementById('spinEmoji').textContent='🔄';
   document.getElementById('spinResult').textContent='Spinning...';
-  playEffect(500);
+  playClickSound();
 
   setTimeout(()=>{
-    const results=[
-      'Nice try!',
-      'Good luck next time!',
-      'You completed a spin!',
-      'Keep having fun!'
-    ];
+    const rewards=[0,1,2,3,5];
+    const reward=rewards[Math.floor(Math.random()*rewards.length)];
     document.getElementById('spinEmoji').textContent='🎉';
     document.getElementById('spinResult').textContent=
-      results[Math.floor(Math.random()*results.length)];
+      reward ? 'You won ' + reward + ' demo points!' : 'No points this spin. Try again!';
     button.disabled=false;
-    playEffect(850);
+    if (reward > 0) awardPoints(reward, 'Lucky Spin');
+    else playLoseSound();
   },1200);
 }
 
@@ -911,7 +920,7 @@ function flipMemoryCard(index,card) {
   if (memoryLock || card.dataset.done==='yes' || card===memoryFirst) return;
 
   card.textContent=memoryCards[index];
-  playEffect(650);
+  playClickSound();
 
   if (!memoryFirst) {
     memoryFirst=card;
@@ -926,11 +935,11 @@ function flipMemoryCard(index,card) {
     memoryMatches++;
     document.getElementById('memoryMatches').textContent=memoryMatches;
     memoryFirst=null;
-    playEffect(900);
+    awardPoints(2, 'Memory Match');
 
     if (memoryMatches===4) {
       document.getElementById('memoryMessage').textContent=
-        'Amazing! You found every pair! 🎉';
+        'Amazing! You found every pair! You earned 8 demo points! 🎉';
     }
   } else {
     memoryLock=true;
@@ -940,6 +949,7 @@ function flipMemoryCard(index,card) {
       card.textContent='❔';
       memoryFirst=null;
       memoryLock=false;
+      playLoseSound();
     },850);
   }
 }
