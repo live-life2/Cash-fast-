@@ -4,572 +4,950 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d25">
 <title>Cash Fast</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* { box-sizing: border-box; }
-
+:root {
+  --bg:#101d25;
+  --surface:#192a33;
+  --surface2:#223640;
+  --text:#f4faf6;
+  --muted:#a6b9b0;
+  --green:#39d98a;
+  --green-dark:#087b48;
+  --gold:#e9c46a;
+  --border:#30434b;
+  --danger:#ff7777;
+}
+body.light {
+  --bg:#f1f6f3;
+  --surface:#ffffff;
+  --surface2:#e6f0e9;
+  --text:#17251d;
+  --muted:#63746a;
+  --green:#087b48;
+  --green-dark:#075b37;
+  --gold:#b58a2d;
+  --border:#dce7df;
+}
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f6f3;
-  color: #172033;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  transition:background .25s,color .25s;
 }
-
-header {
-  background: #087b48;
-  color: white;
-  text-align: center;
-  padding: 22px 12px;
+button,input {font:inherit}
+button {cursor:pointer}
+.topbar {
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:17px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 16px;
+.logo {font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--green)}
+.status {font-size:12px;color:var(--muted)}
+.page {
+  display:none;
+  max-width:760px;
+  margin:auto;
+  padding:20px 16px 110px;
 }
-
-section, .panel, .transactions {
-  background: white;
-  padding: 18px;
-  border-radius: 14px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 8px #ddd;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-button {
-  background: #087b48;
-  color: white;
-  border: none;
-  padding: 13px;
-  border-radius: 8px;
-  width: 100%;
-  margin-top: 9px;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-button:disabled {
-  background: #999;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: #e4f2e9;
-  color: #087b48;
-}
-
-.balance {
-  background: #087b48;
-  color: white;
-  padding: 20px;
-  border-radius: 14px;
-}
-
-.balance h1 {
-  margin: 8px 0;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
+.page.active {display:block}
+h1 {font-size:26px;margin:6px 0}
+h2 {font-size:19px}
+p {line-height:1.5}
+.muted {color:var(--muted)}
 .card {
-  background: white;
-  padding: 16px 10px;
-  text-align: center;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px #ddd;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+  margin:14px 0;
 }
-
-.game-icon {
-  font-size: 35px;
+.hero {
+  background:linear-gradient(135deg,#123c30,#087b48 65%,#1a7051);
+  border-radius:22px;
+  padding:24px;
+  margin:18px 0;
+  color:white;
+  box-shadow:0 10px 30px #0003;
 }
-
-.card button {
-  font-size: 13px;
+.hero small {color:#d0f4df}
+.hero strong {
+  display:block;
+  font-size:35px;
+  margin:10px 0;
 }
-
-.points {
-  background: #e4f2e9;
-  color: #087b48;
-  border-radius: 10px;
-  padding: 13px;
-  margin-bottom: 14px;
-  font-weight: bold;
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
 }
-
-.game-area {
-  text-align: center;
-  padding: 12px 0;
+.tile {
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px 13px;
+  text-align:left;
+  min-height:115px;
 }
-
-.game-area h2 {
-  color: #087b48;
+.tile:active {transform:scale(.98)}
+.emoji {font-size:28px;display:block;margin-bottom:10px}
+.tile strong {display:block;margin-bottom:6px}
+.tile small {color:var(--muted);line-height:1.4}
+.btn {
+  background:var(--green);
+  color:#08251a;
+  border:0;
+  padding:14px 17px;
+  border-radius:12px;
+  font-weight:800;
+  width:100%;
+  margin-top:10px;
 }
-
-.big-number {
-  font-size: 38px;
-  font-weight: bold;
-  margin: 18px;
+.btn.secondary {
+  background:var(--surface2);
+  color:var(--text);
+  border:1px solid var(--border);
 }
-
-.memory-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 15px;
+.btn.gold {background:var(--gold);color:#34270a}
+.btn:disabled {opacity:.5;cursor:not-allowed}
+input {
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:14px;
+  margin:7px 0 14px;
 }
-
-.memory-card {
-  font-size: 27px;
-  padding: 13px 0;
-  background: #e4f2e9;
-  color: #087b48;
-  border-radius: 9px;
-  min-height: 58px;
+label {font-size:13px;font-weight:bold}
+.nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:12;
+  display:flex;
+  justify-content:space-around;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:8px 2px calc(8px + env(safe-area-inset-bottom));
 }
-
-.memory-card:disabled {
-  background: #087b48;
-  color: white;
-  opacity: 1;
+.nav button {
+  border:0;
+  background:none;
+  color:var(--muted);
+  font-size:10px;
+  min-width:45px;
+  padding:4px;
 }
-
-.hidden {
-  display: none;
-}
-
+.nav button span {display:block;font-size:21px;margin-bottom:3px}
+.nav button.selected {color:var(--green);font-weight:bold}
 .notice {
-  font-size: 13px;
-  color: #666;
-  line-height: 1.5;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--muted);
+  border-radius:12px;
+  padding:13px;
+  font-size:13px;
+  line-height:1.5;
+  margin:13px 0;
 }
-
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #777;
-  font-size: 13px;
+.notice.warning {border-color:#987a35;color:var(--gold)}
+.back {
+  background:none;
+  border:0;
+  color:var(--green);
+  font-weight:bold;
+  padding:5px 0 15px;
+}
+.gamebox {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  text-align:center;
+  margin-top:15px;
+}
+.big {font-size:42px;font-weight:900;margin:22px 0}
+.option {
+  width:100%;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--text);
+  padding:17px;
+  border-radius:12px;
+  margin:6px 0;
+  font-size:18px;
+}
+.setting-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+}
+.setting-row:last-child {border:0}
+.switch {
+  width:48px;
+  height:27px;
+  accent-color:var(--green);
+}
+.range {width:100%;accent-color:var(--green)}
+.small-btn {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px;
+}
+.hidden {display:none!important}
+.gold-text {color:var(--gold)}
+@media(max-width:360px) {
+  .grid {grid-template-columns:1fr}
+  .nav button {font-size:9px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>CASH FAST</h1>
-  <p>Earn. Play. Complete tasks. Get rewarded.</p>
+<header class="topbar">
+  <div class="logo">CASH <span>FAST</span></div>
+  <div class="status" id="accountStatus">Welcome</div>
 </header>
 
-<main>
-
-<section id="authBox">
-  <h2>Welcome to Cash Fast</h2>
-  <p>Create an account or log in.</p>
-
-  <input id="email" type="email" placeholder="Email address">
-  <input id="password" type="password" placeholder="Password (at least 6 characters)">
-
-  <button onclick="signUp()">Create Account</button>
-  <button onclick="logIn()">Log In</button>
-
-  <p id="authMessage" class="notice"></p>
-</section>
-
-<div class="balance">
-  <h3>My Wallet</h3>
-  <h1>KSh 0.00</h1>
-  <p>Demo wallet – no real earnings yet.</p>
-  <button onclick="alert('M-Pesa withdrawals will be activated after secure payment integration.')">
-    Withdraw to M-Pesa
-  </button>
-</div>
-
-<section>
-  <h2>My Games</h2>
-
-  <div class="points">
-    ⭐ My Demo Points: <span id="points">0</span>
-  </div>
-
-  <p class="notice">
-    Play free games and collect demonstration points.
-    These points are stored on this device and are not cash.
-  </p>
-
-  <div class="cards">
-
-    <div class="card">
-      <div class="game-icon">🎡</div>
-      <h3>Lucky Spin</h3>
-      <p>One free spin daily.</p>
-      <button onclick="openGame('spin')">Play</button>
-    </div>
-
-    <div class="card">
-      <div class="game-icon">🔢</div>
-      <h3>Number Puzzle</h3>
-      <p>Solve number challenges.</p>
-      <button onclick="openGame('puzzle')">Play</button>
-    </div>
-
-    <div class="card">
-      <div class="game-icon">🧠</div>
-      <h3>Memory Match</h3>
-      <p>Find matching cards.</p>
-      <button onclick="openGame('memory')">Play</button>
-    </div>
-
-    <div class="card">
-      <div class="game-icon">⚡</div>
-      <h3>Quick Tap</h3>
-      <p>Test your reaction speed.</p>
-      <button onclick="openGame('tap')">Play</button>
-    </div>
-
-  </div>
-</section>
-
-<section id="gamePanel" class="hidden">
-  <button class="secondary" onclick="closeGame()">← Back to Games</button>
-  <div id="gameContent" class="game-area"></div>
-</section>
-
-<section>
-  <h2>Premium Games</h2>
+<!-- LOGIN -->
+<main id="authPage" class="page active">
   <div class="card">
-    <div class="game-icon">🏆</div>
-    <h3>Premium Challenges</h3>
-    <p>Entry-fee competitions and cash prizes.</p>
-    <button disabled>Coming Soon</button>
-    <p class="notice">
-      Not accepting deposits or entries. Activation requires
-      applicable licences, legal review and payment safeguards.
-    </p>
+    <h1>Welcome to Cash Fast ✨</h1>
+    <p class="muted">Your new place to play, explore and earn.</p>
+    <label>Email address</label>
+    <input id="email" type="email" placeholder="Your email">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="At least 6 characters">
+    <button class="btn" onclick="signUp()">Create account</button>
+    <button class="btn secondary" onclick="signIn()">Login</button>
+    <p id="authMessage" class="muted"></p>
   </div>
-</section>
-
-<div class="cards">
-  <div class="card">📺<h3>Watch Ads</h3><p>Coming soon</p></div>
-  <div class="card">👥<h3>Refer Friends</h3><p>Coming soon</p></div>
-  <div class="card">📝<h3>Paid Tasks</h3><p>Coming soon</p></div>
-  <div class="card">📊<h3>Surveys</h3><p>Coming soon</p></div>
-  <div class="card">📅<h3>Daily Check-in</h3><p>Coming soon</p></div>
-</div>
-
-<div class="transactions">
-  <h2>Game History</h2>
-  <div id="history">No games played yet.</div>
-</div>
-
+  <div class="notice">
+    Cash Fast is under development. Real rewards and withdrawals are not
+    active yet. You do not need to pay to create a demo account.
+  </div>
 </main>
 
-<footer>© 2026 Cash Fast. All rights reserved.</footer>
+<!-- HOME -->
+<main id="homePage" class="page">
+  <h1>Hello, welcome back 👋</h1>
+  <p class="muted">Your Cash Fast dashboard</p>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div class="hero">
+    <small>YOUR DEMO POINTS</small>
+    <strong id="balance">0 points</strong>
+    <small>Enjoy exploring Cash Fast</small>
+  </div>
+
+  <div class="grid">
+    <button class="tile" onclick="showPage('earnPage')">
+      <span class="emoji">💼</span>
+      <strong>Earn</strong>
+      <small>Discover activities</small>
+    </button>
+    <button class="tile" onclick="showPage('gamesPage')">
+      <span class="emoji">🎮</span>
+      <strong>Games</strong>
+      <small>Play free games</small>
+    </button>
+    <button class="tile" onclick="showPage('walletPage')">
+      <span class="emoji">👛</span>
+      <strong>Wallet</strong>
+      <small>View your balance</small>
+    </button>
+    <button class="tile" onclick="showPage('settingsPage')">
+      <span class="emoji">⚙️</span>
+      <strong>Settings</strong>
+      <small>Personalise your app</small>
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>🌟 Make yourself at home</h2>
+    <p class="muted">Explore games, check your account and customise your experience.</p>
+    <button class="btn gold" onclick="showPage('gamesPage')">Explore games</button>
+  </div>
+</main>
+
+<!-- EARN -->
+<main id="earnPage" class="page">
+  <h1>Earn 💚</h1>
+  <p class="muted">Our planned earning opportunities</p>
+
+  <div class="card">
+    <h2>📺 Watch adverts</h2>
+    <p class="muted">Approved rewarded advertising campaigns.</p>
+    <button class="btn secondary" disabled>Coming soon</button>
+  </div>
+  <div class="card">
+    <h2>🤝 Referrals</h2>
+    <p class="muted">Invite friends when the referral system launches.</p>
+    <button class="btn secondary" disabled>Coming soon</button>
+  </div>
+  <div class="card">
+    <h2>✅ Daily check-in</h2>
+    <p class="muted">Daily activities and rewards.</p>
+    <button class="btn secondary" disabled>Coming soon</button>
+  </div>
+  <div class="card">
+    <h2>📝 Tasks and surveys</h2>
+    <p class="muted">Legitimate partner tasks and surveys.</p>
+    <button class="btn secondary" disabled>Coming soon</button>
+  </div>
+</main>
+
+<!-- GAMES MENU -->
+<main id="gamesPage" class="page">
+  <h1>Game Zone 🎮</h1>
+  <p class="muted">Choose your game. Each one has its own page.</p>
+  <div class="grid">
+    <button class="tile" onclick="openGame('tap')">
+      <span class="emoji">⚡</span>
+      <strong>Quick Tap</strong>
+      <small>Test your speed</small>
+    </button>
+    <button class="tile" onclick="openGame('math')">
+      <span class="emoji">🧠</span>
+      <strong>Math Challenge</strong>
+      <small>Test your brain</small>
+    </button>
+    <button class="tile" onclick="openGame('spin')">
+      <span class="emoji">🎡</span>
+      <strong>Lucky Spin</strong>
+      <small>Try your luck</small>
+    </button>
+    <button class="tile" onclick="openGame('memory')">
+      <span class="emoji">🃏</span>
+      <strong>Memory Match</strong>
+      <small>Find matching pairs</small>
+    </button>
+  </div>
+  <div class="notice warning">
+    These are free entertainment games, not cash games. No deposits or
+    cash prizes are enabled.
+  </div>
+</main>
+
+<!-- INDIVIDUAL GAME -->
+<main id="gamePage" class="page">
+  <button class="back" onclick="showPage('gamesPage')">← All games</button>
+  <h1 id="gameTitle">Game</h1>
+  <p class="muted" id="gameDescription"></p>
+  <div id="gameContent" class="gamebox"></div>
+</main>
+
+<!-- WALLET -->
+<main id="walletPage" class="page">
+  <h1>My Wallet 👛</h1>
+  <div class="hero">
+    <small>DEMO POINTS BALANCE</small>
+    <strong id="walletBalance">0 points</strong>
+    <small>Demo points have no cash value.</small>
+  </div>
+  <div class="card">
+    <h2>Member withdrawals</h2>
+    <p class="muted">Planned payment method: M-Pesa only.</p>
+    <label>M-Pesa phone number</label>
+    <input type="tel" placeholder="07XXXXXXXX" disabled>
+    <button class="btn secondary" disabled>Withdraw — coming soon</button>
+    <div class="notice warning">
+      Real member withdrawals are not active yet.
+    </div>
+  </div>
+</main>
+
+<!-- ACCOUNT -->
+<main id="accountPage" class="page">
+  <h1>My Account 👤</h1>
+  <div class="card">
+    <p class="muted">Signed in as</p>
+    <strong id="userEmail">Not signed in</strong>
+    <button class="btn secondary" onclick="signOut()">Log out</button>
+  </div>
+</main>
+
+<!-- SETTINGS -->
+<main id="settingsPage" class="page">
+  <h1>Settings ⚙️</h1>
+  <p class="muted">Make Cash Fast feel like yours.</p>
+
+  <div class="card">
+    <h2>🎵 Music and sound</h2>
+
+    <div class="setting-row">
+      <div>
+        <strong>Background music</strong>
+        <div class="muted">Original relaxing instrumental</div>
+      </div>
+      <input class="switch" id="musicToggle" type="checkbox"
+        onchange="setMusic(this.checked)">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>Sound effects</strong>
+        <div class="muted">Buttons and game sounds</div>
+      </div>
+      <input class="switch" id="soundToggle" type="checkbox"
+        onchange="setSounds(this.checked)">
+    </div>
+
+    <p class="muted">Volume</p>
+    <input class="range" id="volumeControl" type="range"
+      min="0" max="100" value="25"
+      oninput="setVolume(this.value)">
+    <p class="muted" id="volumeLabel">25%</p>
+
+    <button class="btn secondary" onclick="testSound()">Test sound 🔊</button>
+  </div>
+
+  <div class="card">
+    <h2>🎨 Appearance</h2>
+
+    <div class="setting-row">
+      <strong>Dark mode</strong>
+      <input class="switch" id="darkToggle" type="checkbox"
+        checked onchange="setTheme(this.checked)">
+    </div>
+
+    <p class="muted">Choose your highlight colour</p>
+    <div class="grid">
+      <button class="small-btn" onclick="setAccent('green')">💚 Emerald</button>
+      <button class="small-btn" onclick="setAccent('gold')">✨ Gold</button>
+      <button class="small-btn" onclick="setAccent('blue')">💙 Blue</button>
+      <button class="small-btn" onclick="setAccent('purple')">💜 Purple</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔐 Account and support</h2>
+    <button class="btn secondary" onclick="showPage('accountPage')">My account</button>
+    <button class="btn secondary" onclick="showPage('walletPage')">My wallet</button>
+    <p class="muted">Privacy, help and password management will be added before launch.</p>
+  </div>
+
+  <div class="card">
+    <h2>👑 Business owner</h2>
+    <p class="muted">Owner profits are intended to be paid through M-Pesa only.</p>
+    <p class="muted">The secure owner dashboard and payment controls still need backend setup. They are not enabled in this demo.</p>
+  </div>
+
+  <div class="card">
+    <h2>About Cash Fast</h2>
+    <p class="muted">Cash Fast — Play. Explore. Earn.</p>
+    <p class="muted">Version 1.0 — Development preview</p>
+  </div>
+</main>
+
+<nav id="bottomNav" class="nav hidden">
+  <button onclick="showPage('homePage')" data-page="homePage"><span>🏠</span>Home</button>
+  <button onclick="showPage('earnPage')" data-page="earnPage"><span>💼</span>Earn</button>
+  <button onclick="showPage('gamesPage')" data-page="gamesPage"><span>🎮</span>Games</button>
+  <button onclick="showPage('walletPage')" data-page="walletPage"><span>👛</span>Wallet</button>
+  <button onclick="showPage('settingsPage')" data-page="settingsPage"><span>⚙️</span>Settings</button>
+</nav>
 
 <script>
-// SUPABASE CONNECTION
-const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
-const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = 'https://olmxkxozpogdzknayjub.supabase.co';
+const SUPABASE_ANON_KEY =
+  'sb_publishable_3wj0-OCRMWSlvUc60qZAsA_LMUJF8Eq';
 
-let supabaseClient = null;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
-if (
-  window.supabase &&
-  !SUPABASE_URL.includes("PASTE_") &&
-  !SUPABASE_KEY.includes("PASTE_")
-) {
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+let currentUser = null;
+
+/* DEMO BALANCE */
+let demoPoints = Number(localStorage.getItem('cf_demo_points') || 0);
+
+function updateBalance() {
+  document.getElementById('balance').textContent = demoPoints + ' points';
+  document.getElementById('walletBalance').textContent = demoPoints + ' points';
+  localStorage.setItem('cf_demo_points', demoPoints);
 }
 
-async function signUp() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("authMessage");
+/* NAVIGATION */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 
-  if (!supabaseClient) {
-    message.textContent = "Please connect Supabase first.";
-    return;
-  }
+  document.querySelectorAll('.nav button').forEach(b => {
+    b.classList.toggle('selected', b.dataset.page === id);
+  });
+
+  window.scrollTo(0,0);
+  playEffect(650, 0.035);
+}
+
+function showApp() {
+  document.getElementById('bottomNav').classList.remove('hidden');
+  document.getElementById('accountStatus').textContent = 'Member';
+  document.getElementById('userEmail').textContent = currentUser?.email || '';
+  updateBalance();
+  showPage('homePage');
+}
+
+function showLoggedOut() {
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('accountStatus').textContent = 'Welcome';
+  showPage('authPage');
+}
+
+/* AUTHENTICATION */
+async function signUp() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('authMessage');
 
   if (!email || password.length < 6) {
-    message.textContent = "Enter a valid email and password of at least 6 characters.";
+    msg.textContent = 'Enter an email and a password of at least 6 characters.';
     return;
   }
 
-  const { error } = await supabaseClient.auth.signUp({
-    email,
-    password
-  });
+  msg.textContent = 'Creating account...';
 
-  message.textContent = error
-    ? error.message
-    : "Account created! Check your email if confirmation is required.";
+  const {data,error} = await db.auth.signUp({email,password});
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    currentUser = data.user;
+    showApp();
+  } else {
+    msg.textContent = 'Account created. Check your email if confirmation is required, then log in.';
+  }
 }
 
-async function logIn() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("authMessage");
-
-  if (!supabaseClient) {
-    message.textContent = "Please connect Supabase first.";
-    return;
-  }
+async function signIn() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('authMessage');
 
   if (!email || !password) {
-    message.textContent = "Enter your email and password.";
+    msg.textContent = 'Enter your email and password.';
     return;
   }
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  msg.textContent = 'Signing in...';
 
-  message.textContent = error
-    ? error.message
-    : "Welcome back to Cash Fast!";
-}
+  const {data,error} = await db.auth.signInWithPassword({email,password});
 
-// DEMO POINTS
-let points = Number(localStorage.getItem("cashFastDemoPoints")) || 0;
-
-function updatePoints() {
-  document.getElementById("points").textContent = points;
-  localStorage.setItem("cashFastDemoPoints", points);
-}
-
-function addPoints(amount, game) {
-  points += amount;
-  updatePoints();
-  addHistory(game + ": +" + amount + " demo points");
-}
-
-function addHistory(message) {
-  const history = document.getElementById("history");
-
-  if (history.textContent === "No games played yet.") {
-    history.textContent = "";
+  if (error) {
+    msg.textContent = error.message;
+    return;
   }
 
-  const item = document.createElement("p");
-  item.textContent = "• " + message;
-  history.prepend(item);
+  currentUser = data.user;
+  showApp();
 }
 
-updatePoints();
+async function signOut() {
+  await db.auth.signOut();
+  currentUser = null;
+  showLoggedOut();
+}
 
-// OPEN GAMES
+async function checkSession() {
+  const {data} = await db.auth.getSession();
+  if (data.session) {
+    currentUser = data.session.user;
+    showApp();
+  } else {
+    showLoggedOut();
+  }
+}
+
+db.auth.onAuthStateChange((_event,session) => {
+  currentUser = session?.user || null;
+  if (currentUser) {
+    document.getElementById('accountStatus').textContent = 'Member';
+    document.getElementById('userEmail').textContent = currentUser.email || '';
+  }
+});
+
+/* AUDIO ENGINE
+   Original synthesised background loop.
+   Audio starts only after the user switches music on.
+*/
+let audioContext = null;
+let musicTimer = null;
+let musicStep = 0;
+let masterGain = null;
+
+let musicOn = localStorage.getItem('cf_music') === 'true';
+let soundsOn = localStorage.getItem('cf_sounds') !== 'false';
+let volume = Number(localStorage.getItem('cf_volume') || 25) / 100;
+
+function getAudio() {
+  if (!audioContext) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioContext = new AC();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = volume;
+    masterGain.connect(audioContext.destination);
+  }
+  if (audioContext.state === 'suspended') audioContext.resume();
+  return audioContext;
+}
+
+function playTone(freq,duration,type='sine',level=0.12) {
+  const ctx = getAudio();
+  if (!ctx || !masterGain) return;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    Math.max(0.0002,level),ctx.currentTime+0.04
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,ctx.currentTime+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start();
+  osc.stop(ctx.currentTime+duration+0.05);
+}
+
+function playEffect(freq=650,level=0.06) {
+  if (!soundsOn) return;
+  playTone(freq,0.12,'sine',level);
+}
+
+function startMusic() {
+  const ctx = getAudio();
+  if (!ctx || musicTimer) return;
+
+  const notes = [261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+
+  musicTimer = setInterval(() => {
+    if (!musicOn) return;
+    const note = notes[musicStep % notes.length];
+    playTone(note,1.15,'sine',0.045);
+    if (musicStep % 4 === 0) {
+      playTone(note/2,1.6,'triangle',0.025);
+    }
+    musicStep++;
+  },850);
+}
+
+function stopMusic() {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = null;
+}
+
+function setMusic(value) {
+  musicOn = value;
+  localStorage.setItem('cf_music',value);
+  if (value) startMusic();
+  else stopMusic();
+}
+
+function setSounds(value) {
+  soundsOn = value;
+  localStorage.setItem('cf_sounds',value);
+  if (value) playEffect(800);
+}
+
+function setVolume(value) {
+  volume = Number(value)/100;
+  localStorage.setItem('cf_volume',value);
+  if (masterGain) masterGain.gain.value = volume;
+  document.getElementById('volumeLabel').textContent = value + '%';
+}
+
+function testSound() {
+  getAudio();
+  playTone(523.25,0.18,'sine',0.1);
+  setTimeout(() => playTone(659.25,0.18,'sine',0.1),180);
+}
+
+/* APPEARANCE */
+function setTheme(dark) {
+  document.body.classList.toggle('light',!dark);
+  localStorage.setItem('cf_dark',dark);
+}
+
+function setAccent(name) {
+  const colours = {
+    green:'#39d98a',
+    gold:'#e9c46a',
+    blue:'#55b9ee',
+    purple:'#bb91ed'
+  };
+  const colour = colours[name];
+  if (!colour) return;
+  document.documentElement.style.setProperty('--green',colour);
+  localStorage.setItem('cf_accent',name);
+}
+
+function loadSettings() {
+  document.getElementById('musicToggle').checked = musicOn;
+  document.getElementById('soundToggle').checked = soundsOn;
+
+  const dark = localStorage.getItem('cf_dark') !== 'false';
+  document.getElementById('darkToggle').checked = dark;
+  setTheme(dark);
+
+  document.getElementById('volumeControl').value = volume*100;
+  document.getElementById('volumeLabel').textContent =
+    Math.round(volume*100)+'%';
+
+  const accent = localStorage.getItem('cf_accent') || 'green';
+  setAccent(accent);
+}
+
+/* GAME MENU */
 function openGame(game) {
-  const panel = document.getElementById("gamePanel");
-  const content = document.getElementById("gameContent");
+  showPage('gamePage');
+  const title = document.getElementById('gameTitle');
+  const desc = document.getElementById('gameDescription');
+  const content = document.getElementById('gameContent');
 
-  panel.classList.remove("hidden");
-
-  if (game === "spin") showSpin(content);
-  if (game === "puzzle") showPuzzle(content);
-  if (game === "memory") showMemory(content);
-  if (game === "tap") showTap(content);
-
-  panel.scrollIntoView({ behavior: "smooth" });
+  if (game === 'tap') {
+    title.textContent = '⚡ Quick Tap';
+    desc.textContent = 'Tap as quickly as you can for 10 seconds.';
+    startTapGame(content);
+  }
+  if (game === 'math') {
+    title.textContent = '🧠 Math Challenge';
+    desc.textContent = 'Solve the questions.';
+    startMathGame(content);
+  }
+  if (game === 'spin') {
+    title.textContent = '🎡 Lucky Spin';
+    desc.textContent = 'Enjoy a free demo spin.';
+    startSpinGame(content);
+  }
+  if (game === 'memory') {
+    title.textContent = '🃏 Memory Match';
+    desc.textContent = 'Find all four matching pairs.';
+    startMemoryGame(content);
+  }
 }
 
-function closeGame() {
-  document.getElementById("gamePanel").classList.add("hidden");
-  document.getElementById("gameContent").innerHTML = "";
+/* QUICK TAP */
+let tapCount=0,tapLeft=10,tapTimer=null;
+
+function startTapGame(content) {
+  clearInterval(tapTimer);
+  tapCount=0;
+  tapLeft=10;
+  content.innerHTML=`
+    <h2>Ready?</h2>
+    <div class="big" id="tapCount">0</div>
+    <p>Time left: <strong id="tapTime">10</strong> seconds</p>
+    <button class="btn" id="tapStart" onclick="beginTap()">Start game</button>
+    <button class="option" id="tapButton" onclick="tapNow()" disabled>TAP HERE!</button>
+    <p id="tapResult"></p>`;
 }
 
-// LUCKY SPIN
-function showSpin(content) {
-  const today = new Date().toLocaleDateString();
-  const alreadyPlayed = localStorage.getItem("cashFastSpinDate") === today;
+function beginTap() {
+  clearInterval(tapTimer);
+  tapCount=0;
+  tapLeft=10;
+  document.getElementById('tapCount').textContent='0';
+  document.getElementById('tapTime').textContent='10';
+  document.getElementById('tapResult').textContent='';
+  document.getElementById('tapButton').disabled=false;
+  document.getElementById('tapStart').disabled=true;
+  playEffect(800);
 
-  content.innerHTML = `
-    <h2>🎡 Lucky Spin</h2>
-    <p>Try your free daily spin!</p>
-    <div class="big-number">🎡</div>
-    <button id="spinButton" ${alreadyPlayed ? "disabled" : ""}>
-      ${alreadyPlayed ? "Come back tomorrow" : "SPIN NOW"}
-    </button>
-    <p id="spinResult"></p>
-  `;
-
-  if (alreadyPlayed) return;
-
-  document.getElementById("spinButton").onclick = function() {
-    this.disabled = true;
-
-    const prizes = [2, 5, 10, 15, 20];
-    const prize = prizes[Math.floor(Math.random() * prizes.length)];
-
-    localStorage.setItem("cashFastSpinDate", today);
-    addPoints(prize, "Lucky Spin");
-
-    document.getElementById("spinResult").textContent =
-      "You collected " + prize + " demo points!";
-
-  };
-}
-
-// NUMBER PUZZLE
-function showPuzzle(content) {
-  const a = Math.floor(Math.random() * 20) + 1;
-  const b = Math.floor(Math.random() * 20) + 1;
-
-  content.innerHTML = `
-    <h2>🔢 Number Puzzle</h2>
-    <p>Solve this addition question.</p>
-    <div class="big-number">${a} + ${b} = ?</div>
-    <input id="puzzleAnswer" type="number" placeholder="Your answer">
-    <button id="puzzleButton">Submit Answer</button>
-    <p id="puzzleResult"></p>
-  `;
-
-  document.getElementById("puzzleButton").onclick = function() {
-    const answer = document.getElementById("puzzleAnswer").value;
-    const result = document.getElementById("puzzleResult");
-
-    if (answer === "") {
-      result.textContent = "Enter your answer first.";
-      return;
+  tapTimer=setInterval(()=>{
+    tapLeft--;
+    document.getElementById('tapTime').textContent=tapLeft;
+    if (tapLeft<=0) {
+      clearInterval(tapTimer);
+      document.getElementById('tapButton').disabled=true;
+      document.getElementById('tapStart').disabled=false;
+      document.getElementById('tapResult').textContent=
+        'Time up! You tapped '+tapCount+' times.';
+      playEffect(420);
     }
-
-    if (Number(answer) === a + b) {
-      result.textContent = "Correct! You earned 5 demo points.";
-      addPoints(5, "Number Puzzle");
-      this.disabled = true;
-    } else {
-      result.textContent = "Not quite! Try again.";
-    }
-  };
+  },1000);
 }
 
-// MEMORY MATCH
-function showMemory(content) {
-  const symbols = ["🍎", "🍋", "🍇", "🍒"];
-  let cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
-  let selected = [];
-  let matched = [];
-  let locked = false;
+function tapNow() {
+  if (tapLeft<=0) return;
+  tapCount++;
+  document.getElementById('tapCount').textContent=tapCount;
+  playEffect(700,0.025);
+}
 
-  content.innerHTML = `
-    <h2>🧠 Memory Match</h2>
-    <p>Find all four matching pairs.</p>
-    <p id="memoryScore">Pairs found: 0 / 4</p>
-    <div class="memory-grid" id="memoryGrid"></div>
-    <p id="memoryResult"></p>
-  `;
+/* MATH CHALLENGE */
+let correctAnswer=0,mathScore=0;
 
-  const grid = document.getElementById("memoryGrid");
+function startMathGame(content) {
+  mathScore=0;
+  content.innerHTML=`
+    <h2 id="mathQuestion"></h2>
+    <div id="mathOptions"></div>
+    <p id="mathFeedback"></p>
+    <p>Correct: <strong id="mathScore">0</strong></p>
+    <button class="btn secondary" onclick="newMathQuestion()">Next question</button>`;
+  newMathQuestion();
+}
 
-  cards.forEach((symbol, index) => {
-    const button = document.createElement("button");
-    button.className = "memory-card";
-    button.textContent = "?";
+function newMathQuestion() {
+  const a=Math.floor(Math.random()*20)+1;
+  const b=Math.floor(Math.random()*20)+1;
+  correctAnswer=a+b;
+  document.getElementById('mathQuestion').textContent=a+' + '+b+' = ?';
+  document.getElementById('mathFeedback').textContent='';
 
-    button.onclick = function() {
-      if (locked || matched.includes(index) || selected.includes(index)) return;
+  const choices=[correctAnswer,correctAnswer+2,Math.max(0,correctAnswer-3)]
+    .sort(()=>Math.random()-.5);
 
-      button.textContent = symbol;
-      selected.push(index);
+  document.getElementById('mathOptions').innerHTML=choices.map(n=>
+    `<button class="option" onclick="checkMath(${n})">${n}</button>`
+  ).join('');
+}
 
-      if (selected.length === 2) {
-        locked = true;
-        const [first, second] = selected;
+function checkMath(answer) {
+  const feedback=document.getElementById('mathFeedback');
+  if (answer===correctAnswer) {
+    mathScore++;
+    document.getElementById('mathScore').textContent=mathScore;
+    feedback.textContent='Correct! Well done 🎉';
+    playEffect(850);
+  } else {
+    feedback.textContent='Not quite. Try the next one!';
+    playEffect(300);
+  }
+}
 
-        if (cards[first] === cards[second]) {
-          matched.push(first, second);
-          selected = [];
-          locked = false;
+/* LUCKY SPIN */
+function startSpinGame(content) {
+  content.innerHTML=`
+    <div class="big" id="spinEmoji">🎡</div>
+    <h2 id="spinResult">Ready to spin?</h2>
+    <p class="muted">Free entertainment demo. No cash prizes.</p>
+    <button class="btn" id="spinButton" onclick="spinWheel()">SPIN</button>`;
+}
 
-          addPoints(5, "Memory Match");
-          document.getElementById("memoryScore").textContent =
-            "Pairs found: " + matched.length / 2 + " / 4";
+function spinWheel() {
+  const button=document.getElementById('spinButton');
+  button.disabled=true;
+  document.getElementById('spinEmoji').textContent='🔄';
+  document.getElementById('spinResult').textContent='Spinning...';
+  playEffect(500);
 
-          if (matched.length === 8) {
-            document.getElementById("memoryResult").textContent =
-              "Excellent! You found every pair.";
-          }
-        } else {
-          setTimeout(() => {
-            grid.children[first].textContent = "?";
-            grid.children[second].textContent = "?";
-            selected = [];
-            locked = false;
-          }, 800);
-        }
-      }
-    };
+  setTimeout(()=>{
+    const results=[
+      'Nice try!',
+      'Good luck next time!',
+      'You completed a spin!',
+      'Keep having fun!'
+    ];
+    document.getElementById('spinEmoji').textContent='🎉';
+    document.getElementById('spinResult').textContent=
+      results[Math.floor(Math.random()*results.length)];
+    button.disabled=false;
+    playEffect(850);
+  },1200);
+}
 
-    grid.appendChild(button);
+/* MEMORY MATCH */
+let memoryCards=[],memoryFirst=null,memoryLock=false,memoryMatches=0;
+
+function startMemoryGame(content) {
+  memoryCards=['🍎','🍌','🍇','🍒','🍎','🍌','🍇','🍒']
+    .sort(()=>Math.random()-.5);
+  memoryFirst=null;
+  memoryLock=false;
+  memoryMatches=0;
+
+  content.innerHTML=`
+    <p>Match all four pairs.</p>
+    <p>Pairs: <strong id="memoryMatches">0</strong> / 4</p>
+    <div id="memoryGrid" class="grid"></div>
+    <p id="memoryMessage"></p>
+    <button class="btn secondary" onclick="startMemoryGame(document.getElementById('gameContent'))">Restart</button>`;
+
+  memoryCards.forEach((emoji,index)=>{
+    const card=document.createElement('button');
+    card.className='option';
+    card.textContent='❔';
+    card.dataset.index=index;
+    card.onclick=()=>flipMemoryCard(index,card);
+    document.getElementById('memoryGrid').appendChild(card);
   });
 }
 
-// QUICK TAP
-let tapTimer = null;
-let tapStart = 0;
+function flipMemoryCard(index,card) {
+  if (memoryLock || card.dataset.done==='yes' || card===memoryFirst) return;
 
-function showTap(content) {
-  content.innerHTML = `
-    <h2>⚡ Quick Tap</h2>
-    <p>Press Start and wait for the green button.</p>
-    <button id="tapStart">Start Game</button>
-    <button id="tapTarget" class="secondary" disabled>WAIT...</button>
-    <p id="tapResult"></p>
-  `;
+  card.textContent=memoryCards[index];
+  playEffect(650);
 
-  const startButton = document.getElementById("tapStart");
-  const target = document.getElementById("tapTarget");
-  const result = document.getElementById("tapResult");
+  if (!memoryFirst) {
+    memoryFirst=card;
+    return;
+  }
 
-  startButton.onclick = function() {
-    clearTimeout(tapTimer);
-    startButton.disabled = true;
-    target.disabled = true;
-    target.textContent = "WAIT...";
-    result.textContent = "Get ready!";
+  const firstIndex=Number(memoryFirst.dataset.index);
 
-    tapTimer = setTimeout(() => {
-      tapStart = Date.now();
-      target.disabled = false;
-      target.textContent = "TAP NOW!";
-    }, 1500 + Math.random() * 2500);
-  };
+  if (memoryCards[firstIndex]===memoryCards[index]) {
+    memoryFirst.dataset.done='yes';
+    card.dataset.done='yes';
+    memoryMatches++;
+    document.getElementById('memoryMatches').textContent=memoryMatches;
+    memoryFirst=null;
+    playEffect(900);
 
-  target.onclick = function() {
-    if (!tapStart) return;
-
-    const reaction = Date.now() - tapStart;
-    tapStart = 0;
-    target.disabled = true;
-    startButton.disabled = false;
-    target.textContent = "PLAY AGAIN";
-
-    if (reaction < 700) {
-      result.textContent = "Great reaction! " + reaction + " ms. +5 demo points.";
-      addPoints(5, "Quick Tap");
-    } else {
-      result.textContent = reaction + " ms. Try to be faster!";
+    if (memoryMatches===4) {
+      document.getElementById('memoryMessage').textContent=
+        'Amazing! You found every pair! 🎉';
     }
-  };
+  } else {
+    memoryLock=true;
+    const first=memoryFirst;
+    setTimeout(()=>{
+      first.textContent='❔';
+      card.textContent='❔';
+      memoryFirst=null;
+      memoryLock=false;
+    },850);
+  }
 }
+
+/* START */
+updateBalance();
+loadSettings();
+checkSession();
 </script>
 
 </body>
